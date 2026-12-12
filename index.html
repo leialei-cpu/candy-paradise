@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>糖果乐园 · 果冻大冒险</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <header class="top-bar">
+      <h1 class="brand">糖果乐园</h1>
+      <div id="hud" class="hud" aria-live="polite">
+        <div class="hud-item">
+          <span class="hud-label">生命</span>
+          <span id="hud-lives" class="hud-value">3</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">分数</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-item hud-level">
+          <span class="hud-label">关卡</span>
+          <span id="hud-level" class="hud-value">—</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game" width="960" height="540" aria-label="糖果乐园游戏画布"></canvas>
+
+      <!-- 开始 -->
+      <div id="overlay-start" class="overlay visible" role="dialog" aria-modal="true">
+        <div class="panel">
+          <p class="panel-kicker">果冻大冒险</p>
+          <h2 class="panel-title">糖果乐园</h2>
+          <p class="panel-text">收集糖币，避开尖刺与巡逻软糖，抵达彩虹门！</p>
+          <ul class="hints">
+            <li><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> 移动</li>
+            <li><kbd>空格</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> 跳跃（按住跳更高）</li>
+            <li><kbd>R</kbd> 重开本关 · <kbd>Esc</kbd> 暂停</li>
+          </ul>
+          <button type="button" id="btn-start" class="btn btn-primary">开始冒险</button>
+        </div>
+      </div>
+
+      <!-- 暂停 -->
+      <div id="overlay-pause" class="overlay" role="dialog" aria-modal="true" hidden>
+        <div class="panel">
+          <h2 class="panel-title">暂停</h2>
+          <p class="panel-text">歇口气，糖果不会跑掉。</p>
+          <div class="btn-row">
+            <button type="button" id="btn-resume" class="btn btn-primary">继续</button>
+            <button type="button" id="btn-restart-pause" class="btn btn-ghost">重开本关</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 过关 -->
+      <div id="overlay-clear" class="overlay" role="dialog" aria-modal="true" hidden>
+        <div class="panel">
+          <h2 class="panel-title">关卡通过！</h2>
+          <p id="clear-msg" class="panel-text">甜甜的胜利。</p>
+          <button type="button" id="btn-next" class="btn btn-primary">下一关</button>
+        </div>
+      </div>
+
+      <!-- 通关胜利 -->
+      <div id="overlay-win" class="overlay" role="dialog" aria-modal="true" hidden>
+        <div class="panel">
+          <h2 class="panel-title">全部通关！</h2>
+          <p id="win-msg" class="panel-text">你是真正的糖果大师。</p>
+          <button type="button" id="btn-again" class="btn btn-primary">再玩一次</button>
+        </div>
+      </div>
+
+      <!-- 失败 -->
+      <div id="overlay-fail" class="overlay" role="dialog" aria-modal="true" hidden>
+        <div class="panel">
+          <h2 class="panel-title">哎呀……</h2>
+          <p class="panel-text">生命用尽了。按 <kbd>R</kbd> 或点下面重试。</p>
+          <button type="button" id="btn-retry" class="btn btn-primary">再试一次</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-hints">
+      <span id="hint-line">方向键 / AD 移动 · 空格跳跃 · R 重开</span>
+    </footer>
+  </div>
+
+  <!--
+    ES modules entry. Sibling modules expected (other agents):
+    - js/entities.js
+    - js/levels/level1.js
+    - js/levels/level2.js
+  -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
