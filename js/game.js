@@ -11,6 +11,7 @@ import {
   collidePlayerWithEntities,
   resetEntityState,
 } from './entities.js';
+import { unlockAudio, sfx } from './audio.js';
 import level1 from './levels/level1.js';
 import level2 from './levels/level2.js';
 
@@ -59,12 +60,21 @@ export class Game {
 
   _bindUi() {
     const $ = (id) => document.getElementById(id);
-    $('btn-start')?.addEventListener('click', () => this.startNewGame());
-    $('btn-resume')?.addEventListener('click', () => this.resume());
-    $('btn-restart-pause')?.addEventListener('click', () => this.restartLevel());
-    $('btn-next')?.addEventListener('click', () => this.advanceAfterClear());
-    $('btn-again')?.addEventListener('click', () => this.startNewGame());
-    $('btn-retry')?.addEventListener('click', () => this.startNewGame());
+    const withAudio = (fn) => () => {
+      unlockAudio();
+      fn();
+    };
+    $('btn-start')?.addEventListener('click', withAudio(() => this.startNewGame()));
+    $('btn-resume')?.addEventListener('click', withAudio(() => this.resume()));
+    $('btn-restart-pause')?.addEventListener('click', withAudio(() => this.restartLevel()));
+    $('btn-next')?.addEventListener('click', withAudio(() => this.advanceAfterClear()));
+    $('btn-again')?.addEventListener('click', withAudio(() => this.startNewGame()));
+    $('btn-retry')?.addEventListener('click', withAudio(() => this.startNewGame()));
+    window.addEventListener(
+      'keydown',
+      () => unlockAudio(),
+      { once: true },
+    );
   }
 
   _showOverlay(which) {
@@ -98,6 +108,7 @@ export class Game {
   }
 
   startNewGame() {
+    unlockAudio();
     this.lives = MAX_LIVES;
     this.score = 0;
     this.levelIndex = 0;
@@ -105,7 +116,7 @@ export class Game {
     this.state = 'playing';
     this._hideAllOverlays();
     this._syncHud();
-    // 让键盘立刻作用到游戏（避免焦点停在按钮上）
+    sfx.start();
     const canvas = this.canvas;
     if (canvas) {
       canvas.tabIndex = 0;
@@ -165,6 +176,7 @@ export class Game {
     const next = this.levelIndex + 1;
     if (next >= LEVELS.length) {
       this.state = 'victory';
+      sfx.win();
       const winMsg = document.getElementById('win-msg');
       if (winMsg) winMsg.textContent = `总分 ${this.score} · 你是真正的糖果大师！`;
       this._showOverlay('victory');
@@ -176,6 +188,7 @@ export class Game {
   }
 
   _loseLife(reason) {
+    sfx.hurt();
     this.lives -= 1;
     this._syncHud();
     if (this.lives <= 0) {
@@ -198,6 +211,7 @@ export class Game {
   _onHazardHit(hitFromX) {
     const applied = this.player.hit(hitFromX);
     if (!applied) return;
+    sfx.hurt();
     this.lives -= 1;
     this._syncHud();
     if (this.lives <= 0) {
@@ -246,9 +260,13 @@ export class Game {
       level.resolvePlayer(p, d);
     });
 
+    if (player.jumpEvent === 'jump') sfx.jump();
+    else if (player.jumpEvent === 'double') sfx.doubleJump();
+
     if (player.justLanded) {
       const c = player.center;
       this.particles.land(c.x, player.y + player.h);
+      sfx.land();
     }
 
     updateEntities(level, dt, this);
@@ -259,6 +277,7 @@ export class Game {
       this._syncHud();
       const c = player.center;
       this.particles.collect(c.x, c.y);
+      sfx.coin();
     }
 
     if (col.hitEnemy || col.hitSpike) {
@@ -273,6 +292,7 @@ export class Game {
       this.state = 'levelClear';
       this.score += 500;
       this._syncHud();
+      sfx.clear();
       const clearMsg = document.getElementById('clear-msg');
       if (clearMsg) {
         const hasNext = this.levelIndex + 1 < LEVELS.length;

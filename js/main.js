@@ -14,7 +14,7 @@ const game = new Game(canvas);
 /** 键盘输入状态 */
 function createInput() {
   const down = new Set();
-  let jumpPressed = false;
+  let jumpPressCount = 0;
   let restartPressed = false;
   let pausePressed = false;
 
@@ -31,11 +31,18 @@ function createInput() {
     KeyP: 'pause',
   };
 
+  function noteJumpPress() {
+    // 连点排队，避免同一帧被吞掉
+    jumpPressCount += 1;
+  }
+
   window.addEventListener('keydown', (e) => {
-    // Enter 在菜单里也当「开始」
+    // 忽略系统按键重复，只认真正的按下
+    if (e.repeat) return;
+
     if (e.code === 'Enter') {
       e.preventDefault();
-      if (!down.has('jump')) jumpPressed = true;
+      noteJumpPress();
       down.add('jump');
       return;
     }
@@ -44,8 +51,8 @@ function createInput() {
     if (['Space', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
       e.preventDefault();
     }
-    if (!down.has(action)) {
-      if (action === 'jump') jumpPressed = true;
+    if (action === 'jump') noteJumpPress();
+    else if (!down.has(action)) {
       if (action === 'restart') restartPressed = true;
       if (action === 'pause') pausePressed = true;
     }
@@ -62,13 +69,11 @@ function createInput() {
     down.delete(action);
   });
 
-  // 点击画布时抢回焦点，保证方向键能用
   canvas.setAttribute('tabindex', '0');
   canvas.addEventListener('pointerdown', () => {
     canvas.focus({ preventScroll: true });
   });
 
-  // 失焦清键，避免粘滞
   window.addEventListener('blur', () => {
     down.clear();
   });
@@ -84,12 +89,17 @@ function createInput() {
       return down.has('jump');
     },
     get jumpPressed() {
-      return jumpPressed;
+      return jumpPressCount > 0;
     },
     consumeJumpPress() {
-      const v = jumpPressed;
-      jumpPressed = false;
-      return v;
+      if (jumpPressCount <= 0) return false;
+      jumpPressCount -= 1;
+      return true;
+    },
+    consumeJumpPresses() {
+      const n = jumpPressCount;
+      jumpPressCount = 0;
+      return n;
     },
     consumeRestart() {
       const v = restartPressed;
@@ -101,9 +111,8 @@ function createInput() {
       pausePressed = false;
       return v;
     },
-    /** 每帧末尾清除边沿触发（jumpPressed 由 Game/Player 读后清） */
     endFrame() {
-      jumpPressed = false;
+      // 跳跃计数由 consumeJumpPresses 消化，这里不再强清，避免吞输入
     },
   };
 }

@@ -1,18 +1,21 @@
 /**
- * 果冻主角 — 慢速可控移动 + 二段跳 + 挤压拉伸
+ * 果冻主角 — 可控移动 + 灵敏二段跳 + 挤压拉伸
  */
 
-const GRAVITY = 1750;
-const MAX_FALL = 1100;
-const MOVE_ACCEL = 1600;
-const MAX_SPEED = 185;
-const GROUND_FRICTION = 2200;
-const AIR_FRICTION = 700;
-const JUMP_VELOCITY = -600;
-const DOUBLE_JUMP_VELOCITY = -540;
-const JUMP_CUT = 0.42;
-const COYOTE_TIME = 0.14;
-const JUMP_BUFFER = 0.16;
+const GRAVITY = 1550;
+const MAX_FALL = 1150;
+const MOVE_ACCEL = 1700;
+const MAX_SPEED = 200;
+const GROUND_FRICTION = 2400;
+const AIR_FRICTION = 750;
+/** 单跳约可爬升 ~185px，足够上到大多数浮台 */
+const JUMP_VELOCITY = -760;
+const DOUBLE_JUMP_VELOCITY = -700;
+const JUMP_CUT = 0.55;
+/** 起跳后短暂不切跳，避免「点一下就砍高度」 */
+const JUMP_CUT_GRACE = 0.1;
+const COYOTE_TIME = 0.15;
+const JUMP_BUFFER = 0.18;
 const INVULN_TIME = 1.35;
 const WIDTH = 36;
 const HEIGHT = 36;
@@ -33,12 +36,15 @@ export class Player {
     this.coyote = 0;
     this.jumpBuffer = 0;
     this.jumpHeld = false;
+    this.jumpTime = 0;
     this.airJumpsLeft = MAX_AIR_JUMPS;
     this.invuln = 0;
     this.blink = 0;
     this.alive = true;
     this._wasOnGround = false;
     this.justLanded = false;
+    /** 本帧跳跃事件：null | 'jump' | 'double' */
+    this.jumpEvent = null;
   }
 
   reset(x, y) {
@@ -50,11 +56,13 @@ export class Player {
     this.coyote = 0;
     this.jumpBuffer = 0;
     this.jumpHeld = false;
+    this.jumpTime = 0;
     this.airJumpsLeft = MAX_AIR_JUMPS;
     this.scaleX = 1;
     this.scaleY = 1;
     this.justLanded = false;
     this.alive = true;
+    this.jumpEvent = null;
   }
 
   get bounds() {
@@ -65,7 +73,6 @@ export class Player {
     return { x: this.x + this.w / 2, y: this.y + this.h / 2 };
   }
 
-  /** 受击：轻击退 + 短暂无敌 */
   hit(fromX) {
     if (this.invuln > 0) return false;
     this.invuln = INVULN_TIME;
@@ -84,22 +91,34 @@ export class Player {
     this.coyote = 0;
     this.jumpBuffer = 0;
     this.jumpHeld = true;
+    this.jumpTime = 0;
     this.scaleX = isDouble ? 0.65 : 0.72;
     this.scaleY = isDouble ? 1.4 : 1.35;
+    this.jumpEvent = isDouble ? 'double' : 'jump';
   }
 
   update(dt, input, solids, resolveMove) {
     this.justLanded = false;
+    this.jumpEvent = null;
     this.invuln = Math.max(0, this.invuln - dt);
     this.blink = this.invuln > 0 ? this.blink + dt : 0;
 
     const left = input.left;
     const right = input.right;
-    const jumpDown = input.jumpPressed;
     const jumpHeld = input.jump;
 
-    if (jumpDown) this.jumpBuffer = JUMP_BUFFER;
-    else this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+    // 连点排队：每帧最多用一次按下，其余留在缓冲里下一帧再用
+    const presses = input.consumeJumpPresses ? input.consumeJumpPresses() : input.jumpPressed ? 1 : 0;
+    if (presses > 0) {
+      this.jumpBuffer = JUMP_BUFFER;
+      // 多余的按下马上再补一点缓冲，落地连跳更跟手
+      if (presses > 1) this._extraJumpQueue = (this._extraJumpQueue || 0) + (presses - 1);
+    } else if ((this._extraJumpQueue || 0) > 0) {
+      this._extraJumpQueue -= 1;
+      this.jumpBuffer = JUMP_BUFFER;
+    } else {
+      this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+    }
 
     if (this.onGround) {
       this.coyote = COYOTE_TIME;
@@ -108,7 +127,6 @@ export class Player {
       this.coyote = Math.max(0, this.coyote - dt);
     }
 
-    // 水平：较低加速与上限，更容易点控停稳
     if (left && !right) {
       this.vx -= MOVE_ACCEL * dt;
       this.facing = -1;
@@ -132,8 +150,10 @@ export class Player {
       }
     }
 
-    // 可变跳高：松开提前截断上升速度
-    if (this.jumpHeld && !jumpHeld && this.vy < 0) {
+    if (this.jumpHeld) this.jumpTime += dt;
+
+    // 可变跳高：宽限后再切，短按也能跳够高上浮台
+    if (this.jumpHeld && !jumpHeld && this.vy < 0 && this.jumpTime >= JUMP_CUT_GRACE) {
       this.vy *= JUMP_CUT;
       this.jumpHeld = false;
     }
