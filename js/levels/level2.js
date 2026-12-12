@@ -8,7 +8,7 @@ export default {
   name: '焦糖峡谷',
   width: 3400,
   height: 720,
-  playerStart: { x: 70, y: 480 },
+  playerStart: { x: 70, y: 584 },
 
   platforms: [
     // Ground with wider chocolate pits
@@ -62,14 +62,14 @@ export default {
   ],
 
   enemies: [
-    { x: 200, y: 578, w: 42, h: 42, minX: 40, maxX: 340, speed: 80 },
-    { x: 620, y: 578, w: 40, h: 40, minX: 560, maxX: 820, speed: 90 },
-    { x: 1120, y: 578, w: 42, h: 42, minX: 1040, maxX: 1260, speed: 85 },
-    { x: 1580, y: 578, w: 44, h: 44, minX: 1480, maxX: 1760, speed: 95 },
-    { x: 2080, y: 578, w: 42, h: 42, minX: 2000, maxX: 2240, speed: 100 },
-    { x: 2520, y: 578, w: 40, h: 40, minX: 2440, maxX: 2640, speed: 90 },
+    { x: 200, y: 578, w: 42, h: 42, minX: 40, maxX: 340, speed: 52 },
+    { x: 620, y: 578, w: 40, h: 40, minX: 560, maxX: 820, speed: 58 },
+    { x: 1120, y: 578, w: 42, h: 42, minX: 1040, maxX: 1260, speed: 55 },
+    { x: 1580, y: 578, w: 44, h: 44, minX: 1480, maxX: 1760, speed: 62 },
+    { x: 2080, y: 578, w: 42, h: 42, minX: 2000, maxX: 2240, speed: 65 },
+    { x: 2520, y: 578, w: 40, h: 40, minX: 2440, maxX: 2640, speed: 58 },
     // floating platform patrol
-    { x: 1700, y: 438, w: 36, h: 36, minX: 1680, maxX: 1780, speed: 55 },
+    { x: 1700, y: 438, w: 36, h: 36, minX: 1680, maxX: 1780, speed: 38 },
   ],
 
   spikes: [

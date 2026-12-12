@@ -178,25 +178,45 @@ export function drawPlayer(ctx, player, camera) {
   ctx.save();
   ctx.translate(cx, cy);
 
-  // 果冻身体
+  // 薄荷色果冻（与粉色敌人区分）
   const body = ctx.createRadialGradient(-hw * 0.2, -hh * 0.3, 2, 0, 0, hw * 1.2);
-  body.addColorStop(0, '#FFD0E0');
-  body.addColorStop(0.55, '#FF8FAB');
-  body.addColorStop(1, '#FF6B9A');
+  body.addColorStop(0, '#E8FFF6');
+  body.addColorStop(0.5, '#7EE0C3');
+  body.addColorStop(1, '#3DBF9A');
   ctx.fillStyle = body;
   ctx.beginPath();
   ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // 小星星标记：你操控的是这颗
+  ctx.fillStyle = '#FFE66D';
+  ctx.strokeStyle = '#F0B429';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  const sy = -hh - 6;
+  ctx.moveTo(0, sy - 5);
+  ctx.lineTo(1.8, sy - 1.2);
+  ctx.lineTo(6, sy - 1);
+  ctx.lineTo(2.6, sy + 1.6);
+  ctx.lineTo(3.8, sy + 5.5);
+  ctx.lineTo(0, sy + 3);
+  ctx.lineTo(-3.8, sy + 5.5);
+  ctx.lineTo(-2.6, sy + 1.6);
+  ctx.lineTo(-6, sy - 1);
+  ctx.lineTo(-1.8, sy - 1.2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
   // 高光
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
   ctx.beginPath();
   ctx.ellipse(-hw * 0.25, -hh * 0.35, hw * 0.28, hh * 0.22, -0.4, 0, Math.PI * 2);
   ctx.fill();
 
   // 眼睛
   const eyeX = player.facing * hw * 0.22;
-  ctx.fillStyle = '#4A3B45';
+  ctx.fillStyle = '#2F4A44';
   ctx.beginPath();
   ctx.arc(eyeX - 6, -hh * 0.1, 3.2, 0, Math.PI * 2);
   ctx.arc(eyeX + 6, -hh * 0.1, 3.2, 0, Math.PI * 2);
@@ -208,7 +228,7 @@ export function drawPlayer(ctx, player, camera) {
   ctx.fill();
 
   // 微笑
-  ctx.strokeStyle = '#4A3B45';
+  ctx.strokeStyle = '#2F4A44';
   ctx.lineWidth = 1.6;
   ctx.lineCap = 'round';
   ctx.beginPath();

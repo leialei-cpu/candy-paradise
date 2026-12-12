@@ -105,6 +105,12 @@ export class Game {
     this.state = 'playing';
     this._hideAllOverlays();
     this._syncHud();
+    // 让键盘立刻作用到游戏（避免焦点停在按钮上）
+    const canvas = this.canvas;
+    if (canvas) {
+      canvas.tabIndex = 0;
+      canvas.focus({ preventScroll: true });
+    }
   }
 
   loadLevel(index) {
@@ -203,6 +209,15 @@ export class Game {
   update(dt) {
     const input = this.input;
     if (!input) return;
+
+    // 菜单 / 失败 / 胜利：空格 / Enter 按下瞬间开始（只触发一次）
+    if (
+      (this.state === 'menu' || this.state === 'dead' || this.state === 'victory') &&
+      input.consumeJumpPress()
+    ) {
+      this.startNewGame();
+      return;
+    }
 
     // 全局按键
     if (input.consumeRestart()) {

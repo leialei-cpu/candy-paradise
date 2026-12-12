@@ -32,6 +32,13 @@ function createInput() {
   };
 
   window.addEventListener('keydown', (e) => {
+    // Enter 在菜单里也当「开始」
+    if (e.code === 'Enter') {
+      e.preventDefault();
+      if (!down.has('jump')) jumpPressed = true;
+      down.add('jump');
+      return;
+    }
     const action = codeMap[e.code];
     if (!action) return;
     if (['Space', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
@@ -46,9 +53,19 @@ function createInput() {
   });
 
   window.addEventListener('keyup', (e) => {
+    if (e.code === 'Enter') {
+      down.delete('jump');
+      return;
+    }
     const action = codeMap[e.code];
     if (!action) return;
     down.delete(action);
+  });
+
+  // 点击画布时抢回焦点，保证方向键能用
+  canvas.setAttribute('tabindex', '0');
+  canvas.addEventListener('pointerdown', () => {
+    canvas.focus({ preventScroll: true });
   });
 
   // 失焦清键，避免粘滞

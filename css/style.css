@@ -192,6 +192,19 @@ body {
   color: transparent;
 }
 
+.panel-tip {
+  margin: 0.35rem 0 0.75rem;
+  font-size: 0.95rem;
+  color: #2a6b5a;
+}
+
+.panel-hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: #8a7a88;
+  text-align: center;
+}
+
 .panel-text {
   margin: 0 0 16px;
   color: var(--ink-soft);

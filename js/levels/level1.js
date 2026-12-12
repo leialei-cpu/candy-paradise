@@ -7,7 +7,7 @@ export default {
   name: '糖霜草地',
   width: 3000,
   height: 720,
-  playerStart: { x: 80, y: 480 },
+  playerStart: { x: 80, y: 584 },
 
   // Continuous chocolate-cookie ground with gentle gaps (pits)
   platforms: [
@@ -49,9 +49,9 @@ export default {
 
   // Soft-candy patrols — short ranges, slow
   enemies: [
-    { x: 720, y: 580, w: 40, h: 40, minX: 640, maxX: 980, speed: 60 },
-    { x: 1400, y: 580, w: 40, h: 40, minX: 1220, maxX: 1520, speed: 70 },
-    { x: 2400, y: 580, w: 42, h: 42, minX: 2200, maxX: 2680, speed: 65 },
+    { x: 720, y: 580, w: 40, h: 40, minX: 640, maxX: 980, speed: 42 },
+    { x: 1400, y: 580, w: 40, h: 40, minX: 1220, maxX: 1520, speed: 48 },
+    { x: 2400, y: 580, w: 42, h: 42, minX: 2200, maxX: 2680, speed: 45 },
   ],
 
   // One gentle spike cluster near mid — teaches hazard without being mean
